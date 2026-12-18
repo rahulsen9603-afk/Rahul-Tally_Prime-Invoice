@@ -1,0 +1,8 @@
+{
+  "name": "Rahul Tally Prime Invoice",
+  "description": "Offline Tally Prime Tax Invoice, GST Engine, and Bulk ZIP Studio with dual-layer stealth security.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

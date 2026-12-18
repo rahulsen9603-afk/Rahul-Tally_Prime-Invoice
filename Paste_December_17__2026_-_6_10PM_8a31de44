@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Durga Billing Studio Pro — Tally Prime Tax Invoice Engine</title>
+<style>
+  :root {
+    --bg: #eef2f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    --primary: #0f294a;
+    --primary-2: #1d4ed8;
+    --primary-glow: rgba(29, 78, 216, 0.14);
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --warn: #b45309;
+    --border: #dbe3ee;
+    --text: #0f172a;
+    --muted: #64748b;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+  body[data-theme="emerald"] {
+    --primary: #064e3b;
+    --primary-2: #059669;
+    --primary-glow: rgba(5, 150, 105, 0.15);
+    --primary-soft: #ecfdf5;
+  }
+  body[data-theme="dark"] {
+    --bg: #090d16;
+    --surface: #111827;
+    --surface-2: #182235;
+    --surface-3: #1f2937;
+    --primary: #172554;
+    --primary-2: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.22);
+    --primary-soft: #1e293b;
+    --border: #2a364b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,0.35);
+    --shadow-md: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Command Header */
+  .topbar {
+    background: linear-gradient(120deg, var(--primary) 0%, var(--primary-2) 100%);
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .brand-title { display: flex; align-items: center; gap: 8px; }
+  .brand-title h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+  .pro-tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px;
+    background: rgba(255,255,255,0.22); padding: 2px 7px; border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .brand p { margin: 2px 0 0 0; font-size: 11.5px; opacity: 0.88; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 600;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(110, 231, 183, 0.45);
+    color: #ecfdf5;
+    padding: 5px 10px; border-radius: 99px;
+  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+
+  .pill-select {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill-select option { color: #0f172a; background: #fff; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--primary-2);
+    color: #fff;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    transition: transform 0.08s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .btn:hover:not(:disabled) { opacity: 0.94; box-shadow: 0 4px 12px var(--primary-glow); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
+  .btn-ghost { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); box-shadow: none; }
+  .btn-secondary { background: #475569; }
+  .btn-success { background: var(--success); }
+  .btn-danger { background: var(--danger); }
+  .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: none; }
+  .btn-outline:hover:not(:disabled) { background: var(--surface-3); box-shadow: none; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+  /* Executive KPI Bar */
+  .kpi-bar {
+    max-width: 1680px;
+    margin: 14px auto 0 auto;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 1050px) { .kpi-bar { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 15px;
+    box-shadow: var(--shadow-sm);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .kpi-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: var(--primary-soft); color: var(--primary-2);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .kpi .k-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi .k-val { font-size: 17px; font-weight: 700; margin-top: 2px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* Main Workspace */
+  .main-grid {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 14px 18px 28px 18px;
+    display: grid;
+    grid-template-columns: 410px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1140px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-md);
+  }
+  .card-title {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title-left { display: flex; align-items: center; gap: 8px; color: var(--primary-2); }
+
+  /* Segmented Navigation */
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    background: var(--surface-3); padding: 4px; border-radius: 10px; margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 7px 4px; border: none; background: transparent;
+    color: var(--muted); border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 11.5px;
+    text-align: center; transition: all 0.15s;
+  }
+  .nav-tab.active { background: var(--surface); color: var(--primary-2); box-shadow: var(--shadow-sm); }
+
+  label { display: block; font-weight: 600; margin: 9px 0 3px 0; font-size: 11.5px; color: var(--muted); }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select.ctrl {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px;
+    font-size: 12.5px; font-family: inherit; background: var(--surface-2); color: var(--text);
+    outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, textarea:focus, select.ctrl:focus {
+    border-color: var(--primary-2);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+  }
+  textarea { resize: vertical; min-height: 48px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; font-size: 12px; color: var(--text); cursor: pointer; }
+  .check-row input { width: 15px; height: 15px; cursor: pointer; }
+
+  /* Dropzone */
+  .drop-zone {
+    border: 2px dashed var(--primary-2);
+    background: var(--primary-soft);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .drop-zone:hover { transform: translateY(-1px); }
+  .drop-zone.dragover { opacity: 0.78; }
+  .drop-zone input { display: none; }
+
+  .status {
+    margin-top: 9px; padding: 8px 11px; border-radius: 8px; font-size: 12px; display: none; line-height: 1.45;
+  }
+  .status.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .status.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .status.info { display: block; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+
+  /* Bills List */
+  .search-row { display: flex; gap: 6px; }
+  .bill-list {
+    max-height: 340px; overflow-y: auto; border: 1px solid var(--border); border-radius: 9px; margin-top: 9px;
+    background: var(--surface-2);
+  }
+  .bill-item {
+    padding: 8px 11px; border-bottom: 1px solid var(--border); cursor: pointer;
+    display: grid; grid-template-columns: 58px 70px 1fr 82px; gap: 6px; align-items: center; font-size: 12px;
+    transition: background 0.1s;
+  }
+  .bill-item:last-child { border-bottom: none; }
+  .bill-item:hover { background: var(--primary-soft); }
+  .bill-item.active { background: var(--primary-2); color: #fff; font-weight: 600; }
+  .bill-item .amt { text-align: right; font-variant-numeric: tabular-nums; }
+  .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+
+  /* Report Table */
+  .rep-wrap { max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
+  table.rep { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.rep th, table.rep td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  table.rep th { background: var(--surface-3); position: sticky; top: 0; font-weight: 700; color: var(--muted); }
+  table.rep td.num, table.rep th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 9px; }
+  .mode-btn {
+    padding: 7px 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .mode-btn.active { background: var(--primary-2); color: #fff; border-color: var(--primary-2); }
+
+  .progress-bar { width: 100%; height: 14px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 9px; display: none; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #22c55e); }
+
+  /* Preview Stage */
+  .preview-toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .tool-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .bill-pill {
+    background: var(--primary-soft); color: var(--primary-2); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 12px;
+  }
+  .preview-stage {
+    background: linear-gradient(145deg, #334155, #475569);
+    padding: 20px;
+    border-radius: 11px;
+    overflow: auto;
+    min-height: 550px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+  .preview-stage svg {
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+    border-radius: 2px;
+    display: block;
+  }
+  .help-panel { max-width: 1680px; margin: 12px auto 0 auto; padding: 0 18px; display: none; }
+  .help-inner {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary-2);
+    border-radius: 10px; padding: 13px 16px; font-size: 12.5px; line-height: 1.55; box-shadow: var(--shadow-sm);
+  }
+  @media print {
+    body { background: #fff !important; }
+    .topbar, .kpi-bar, .left-col, .preview-toolbar, .help-panel, .status { display: none !important; }
+    .main-grid { display: block !important; padding: 0 !important; margin: 0 !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+    .preview-stage { background: #fff !important; padding: 0 !important; display: block !important; }
+    .preview-stage svg { box-shadow: none !important; width: 100% !important; height: auto !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body data-theme="navy">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+    </div>
+    <div>
+      <div class="brand-title">
+        <h1>Durga Billing Studio</h1>
+        <span class="pro-tag">Enterprise Pro</span>
+      </div>
+      <p id="topCompanySub">Durga Enterprises • Tally Prime Tax Invoice &amp; Bulk ZIP Engine</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="status-chip"><span class="dot-live"></span> 100% Offline Ready</span>
+    <select class="pill-select" id="themeSelect" title="UI Theme">
+      <option value="navy">Corporate Indigo</option>
+      <option value="emerald">Emerald Fintech</option>
+      <option value="dark">Midnight Dark</option>
+    </select>
+    <button class="btn btn-ghost btn-sm" id="loadDemoBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Demo Bill 2001
+    </button>
+    <button class="btn btn-ghost btn-sm" id="toggleHelpBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Help
+    </button>
+  </div>
+</header>
+
+<div class="help-panel" id="helpPanel">
+  <div class="help-inner">
+    <strong>Excel (.xlsx / .csv) Format &amp; Features Guide:</strong>
+    <ul style="margin:6px 0 0 18px;padding:0;">
+      <li><code>.xlsx</code> (ya <code>.csv</code>) file upload karein — agar <code>Sales Data</code> sheet ho to wahi auto-select hogi, warna pehli sheet.</li>
+      <li>Header row automatically detect hoti hai (columns: <code>Bill No</code>, <code>Date</code>, <code>Customer</code>, <code>Place</code>, <code>Item Description</code>, <code>Qty</code>, <code>Unit</code>, <code>Rate (Rs)</code>, <code>Taxable Amount</code>, <code>CGST (9%)</code>, <code>SGST (9%)</code>, <code>Total Amount</code>).</li>
+      <li><code>GRAND TOTAL</code> aur blank rows skip hoti hain; missing formula cached values automatically calculate hoti hain.</li>
+      <li><strong>Grey Shade:</strong> Default me bilkul aapke sample bill jaisa <strong>sirf `SGST` row par halka grey colour</strong> rakha gaya hai.</li>
+      <li><strong>Zero Limit:</strong> 5,000+ bills ka Bulk ZIP export aur customer-wise Sales Summary CSV export dono built-in hain.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="kpi-bar">
+  <div class="kpi">
+    <div><div class="k-label">Total Bills</div><div class="k-val" id="kpiBills">0</div><div class="k-sub" id="kpiItems">0 line items</div></div>
+    <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+  </div>
+  <div class="kpi">
+    <div><div class="k-label">Taxable Value</div><div class="k-val" id="kpiTaxable">&#8377; 0.00</div><div class="k-sub">Pre-tax subtotal</div></div>
+    <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+  </div>
+  <div class="kpi">
+    <div><div class="k-label">Total GST (18%)</div><div class="k-val" id="kpiGst">&#8377; 0.00</div><div class="k-sub">CGST 9% + SGST 9%</div></div>
+    <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+  </div>
+  <div class="kpi">
+    <div><div class="k-label">Net Invoice Value</div><div class="k-val" id="kpiNet">&#8377; 0.00</div><div class="k-sub">Grand bill total</div></div>
+    <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+  </div>
+  <div class="kpi">
+    <div><div class="k-label">Date Range</div><div class="k-val" id="kpiDates" style="font-size:14px;">—</div><div class="k-sub" id="kpiCalcInfo">Ready for Excel</div></div>
+    <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+  </div>
+</div>
+
+<div class="main-grid">
+  <div class="left-col">
+    <div class="card">
+      <div class="card-title">
+        <span class="card-title-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          1. Excel Data Import
+        </span>
+        <span style="font-size:11px;color:var(--muted);">.xlsx / .csv</span>
+      </div>
+      <label class="drop-zone" id="dropZone">
+        <input type="file" id="xlsxFile" accept=".xlsx,.csv">
+        <div style="font-weight:700;color:var(--primary-2);margin-bottom:3px;">Click karein ya Excel file yahan drop karein</div>
+        <div style="font-size:11.5px;color:var(--muted);" id="fileNameLabel">Koi file select nahi hui</div>
+      </label>
+      <div class="status" id="uploadStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="tabBills">Bills</button>
+        <button class="nav-tab" data-tab="tabBulk">Bulk ZIP</button>
+        <button class="nav-tab" data-tab="tabReport">Report</button>
+        <button class="nav-tab" data-tab="tabCompany">Settings</button>
+      </div>
+
+      <!-- TAB 1: BILLS -->
+      <div id="tabBills">
+        <div class="search-row">
+          <input type="text" id="searchBill" placeholder="Search Bill No, Customer, Place...">
+          <input type="text" id="jumpBillInput" placeholder="Bill #" style="width:74px;">
+          <button class="btn btn-sm" id="jumpBillBtn">Go</button>
+        </div>
+        <div class="bill-list" id="billList">
+          <div style="padding:18px;color:var(--muted);text-align:center;">Excel upload karein ya upar &quot;Demo Bill 2001&quot; dabaein</div>
+        </div>
+        <div class="pager" id="billPager" style="display:none;">
+          <button class="btn btn-outline btn-sm" id="prevPageBtn">&lt; Prev</button>
+          <span id="pageInfo">Page 1</span>
+          <button class="btn btn-outline btn-sm" id="nextPageBtn">Next &gt;</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: BULK ZIP -->
+      <div id="tabBulk" style="display:none;">
+        <label style="margin-top:0;">Export Filter Mode</label>
+        <div class="mode-tabs">
+          <button class="mode-btn active" data-mode="all">Sab Bills</button>
+          <button class="mode-btn" data-mode="filtered">Search Filtered</button>
+          <button class="mode-btn" data-mode="billRange">Bill No Range</button>
+          <button class="mode-btn" data-mode="dateRange">Date Range</button>
+        </div>
+        <div id="billRangeBox" class="row2" style="display:none;margin-bottom:8px;">
+          <div><label>From Bill No</label><input type="text" id="fromBill" placeholder="1001"></div>
+          <div><label>To Bill No</label><input type="text" id="toBill" placeholder="6000"></div>
+        </div>
+        <div id="dateRangeBox" class="row2" style="display:none;margin-bottom:8px;">
+          <div><label>From Date</label><input type="date" id="fromDate"></div>
+          <div><label>To Date</label><input type="date" id="toDate"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:8px;">
+          Selected Paper Size aur Grey Shade setting har PDF par apply hogi. Har file ka naam Invoice No se hoga.
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn btn-success" style="flex:1;" id="downloadZipBtn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            ZIP Download Karein
+          </button>
+          <button class="btn btn-danger" id="cancelZipBtn" style="display:none;">Stop</button>
+        </div>
+        <div class="progress-bar" id="zipProgress"><div class="progress-fill" id="zipProgressFill"></div></div>
+        <div class="status" id="zipStatus"></div>
+      </div>
+
+      <!-- TAB 3: SALES SUMMARY REPORT -->
+      <div id="tabReport" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:12.5px;">Customer / Place Summary</strong>
+          <button class="btn btn-outline btn-sm" id="exportSummaryCsvBtn" disabled>Export CSV</button>
+        </div>
+        <div class="rep-wrap" id="reportWrap">
+          <div style="padding:18px;text-align:center;color:var(--muted);">Excel load karne ke baad summary yahan dikhegi</div>
+        </div>
+      </div>
+
+      <!-- TAB 4: COMPANY & INVOICE SETTINGS -->
+      <div id="tabCompany" style="display:none;">
+        <label style="margin-top:0;">Company Name</label>
+        <input type="text" id="compName" value="Durga Enterprises">
+        <label>Business / Tagline Line</label>
+        <input type="text" id="compTagline" value="Plumbing &amp; Sanitary Goods">
+        <div class="row2">
+          <div><label>Address Line 1</label><input type="text" id="compAddr1" value="Near Railway Station"></div>
+          <div><label>Address Line 2</label><input type="text" id="compAddr2" value="Tata Jamshedpur"></div>
+        </div>
+        <div class="row2">
+          <div><label>State Name</label><input type="text" id="compState" value="Jharkhand"></div>
+          <div><label>State Code</label><input type="text" id="compCode" value="20"></div>
+        </div>
+        <div class="row2">
+          <div><label>GSTIN (Optional)</label><input type="text" id="compGstin" placeholder="Optional"></div>
+          <div><label>Invoice Prefix (Optional)</label><input type="text" id="compPrefix" placeholder="e.g. DE/"></div>
+        </div>
+        <div class="row2">
+          <div><label>Mode/Terms of Payment</label><input type="text" id="compPayTerms" placeholder="Optional"></div>
+          <div><label>Terms of Delivery</label><input type="text" id="compDelTerms" placeholder="Optional"></div>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="showDestCheck">
+          <span>Top-right &quot;Destination&quot; box me bhi Place dikhao</span>
+        </label>
+        <label>Declaration Text</label>
+        <textarea id="compDecl">We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</textarea>
+        <div class="row2">
+          <div><label>For Company</label><input type="text" id="compForLine" value="for Durga Enterprises"></div>
+          <div><label>Signatory</label><input type="text" id="compSignLine" value="Authorised Signatory"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-sm" id="saveSettingsBtn">Save Settings</button>
+          <button class="btn btn-outline btn-sm" id="exportSettingsBtn">Backup JSON</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">Restore JSON<input type="file" id="importSettingsFile" accept=".json" style="display:none;"></label>
+          <button class="btn btn-outline btn-sm" id="resetSettingsBtn">Reset</button>
+        </div>
+        <div class="status" id="settingsStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREVIEW STUDIO -->
+  <div>
+    <div class="card">
+      <div class="preview-toolbar">
+        <div class="tool-group">
+          <button class="btn btn-outline btn-sm" id="prevBillBtn" disabled>&lt; Prev</button>
+          <button class="btn btn-outline btn-sm" id="nextBillBtn" disabled>Next &gt;</button>
+          <span class="bill-pill" id="selectedBillLabel">No Bill Selected</span>
+        </div>
+        <div class="tool-group">
+          <select class="ctrl" id="paperSizeSelect" style="width:auto;" title="Paper Size">
+            <option value="letter_land">Letter Landscape (Tally)</option>
+            <option value="a4_land">A4 Landscape</option>
+            <option value="a4_port">A4 Portrait</option>
+            <option value="letter_port">Letter Portrait</option>
+          </select>
+          <select class="ctrl" id="shadeSelect" style="width:auto;" title="Grey Shade Style">
+            <option value="sgst_only">Grey Shade: Sirf SGST Row (Tally Exact)</option>
+            <option value="rows_sgst">Grey Shade: Alternating Rows + SGST</option>
+            <option value="all_tint">Grey Shade: Rows + SGST + Header/Total</option>
+            <option value="none">Grey Shade: Pure White</option>
+          </select>
+          <select class="ctrl" id="zoomSelect" style="width:auto;" title="Preview Zoom">
+            <option value="fit">Zoom: Fit</option>
+            <option value="0.85">85%</option>
+            <option value="1">100%</option>
+            <option value="1.2">120%</option>
+            <option value="1.4">140%</option>
+          </select>
+          <button class="btn btn-sm" id="downloadSingleBtn" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            PDF Download
+          </button>
+          <button class="btn btn-success btn-sm" id="quickZipBtn" disabled>Bulk ZIP</button>
+          <button class="btn btn-secondary btn-sm" id="printBtn" disabled>Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="status" id="dlStatus"></div>
+      <div class="preview-stage" id="previewWrap">
+        <div style="color:#e2e8f0;padding:85px 20px;text-align:center;max-width:480px;line-height:1.65;">
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Tally Prime Tax Invoice Preview</div>
+          <div>Left side me apni <strong>Excel (.xlsx / .csv)</strong> upload karein ya top bar me <strong>&quot;Demo Bill 2001&quot;</strong> button dabakar exact layout aur PDF download check karein.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MASTER_W = 792, MASTER_H = 612;
+  const PAPER_SIZES = {
+    letter_land: { w: 792, h: 612 },
+    a4_land:     { w: 841.89, h: 595.28 },
+    a4_port:     { w: 595.28, h: 841.89 },
+    letter_port: { w: 612, h: 792 }
+  };
+  const LIST_PAGE_SIZE = 200;
+  const STORAGE_KEY = "durga_tally_studio_pro_v3";
+  const DEFAULT_SETTINGS = {
+    name: "Durga Enterprises",
+    tagline: "Plumbing & Sanitary Goods",
+    addr1: "Near Railway Station",
+    addr2: "Tata Jamshedpur",
+    state: "Jharkhand",
+    code: "20",
+    gstin: "",
+    prefix: "",
+    payTerms: "",
+    delTerms: "",
+    showDest: false,
+    decl: "We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.",
+    forLine: "for Durga Enterprises",
+    signLine: "Authorised Signatory",
+    theme: "navy",
+    paper: "letter_land",
+    shade: "sgst_only"
+  };
+
+  let bills = [];
+  let filteredBills = [];
+  let currentListPage = 0;
+  let selectedBill = null;
+  let zipMode = "all";
+  let cancelZipFlag = false;
+  let summaryRows = [];
+
+  function setStatus(id, msg, type) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "status " + type;
+  }
+
+  // ---------- Settings ----------
+  function applySettingsToDom(s) {
+    document.getElementById("compName").value = s.name ?? DEFAULT_SETTINGS.name;
+    document.getElementById("compTagline").value = s.tagline ?? DEFAULT_SETTINGS.tagline;
+    document.getElementById("compAddr1").value = s.addr1 ?? DEFAULT_SETTINGS.addr1;
+    document.getElementById("compAddr2").value = s.addr2 ?? DEFAULT_SETTINGS.addr2;
+    document.getElementById("compState").value = s.state ?? DEFAULT_SETTINGS.state;
+    document.getElementById("compCode").value = s.code ?? DEFAULT_SETTINGS.code;
+    document.getElementById("compGstin").value = s.gstin ?? "";
+    document.getElementById("compPrefix").value = s.prefix ?? "";
+    document.getElementById("compPayTerms").value = s.payTerms ?? "";
+    document.getElementById("compDelTerms").value = s.delTerms ?? "";
+    document.getElementById("showDestCheck").checked = Boolean(s.showDest);
+    document.getElementById("compDecl").value = s.decl ?? DEFAULT_SETTINGS.decl;
+    document.getElementById("compForLine").value = s.forLine ?? DEFAULT_SETTINGS.forLine;
+    document.getElementById("compSignLine").value = s.signLine ?? DEFAULT_SETTINGS.signLine;
+    const th = s.theme || "navy";
+    document.body.setAttribute("data-theme", th);
+    document.getElementById("themeSelect").value = th;
+    document.getElementById("paperSizeSelect").value = s.paper || "letter_land";
+    document.getElementById("shadeSelect").value = s.shade || "sgst_only";
+    document.getElementById("topCompanySub").textContent = `${document.getElementById("compName").value || "Company"} • Tally Prime Tax Invoice & Bulk ZIP Engine`;
+  }
+
+  function getSettings() {
+    return {
+      name: document.getElementById("compName").value.trim(),
+      tagline: document.getElementById("compTagline").value.trim(),
+      addr1: document.getElementById("compAddr1").value.trim(),
+      addr2: document.getElementById("compAddr2").value.trim(),
+      state: document.getElementById("compState").value.trim(),
+      code: document.getElementById("compCode").value.trim(),
+      gstin: document.getElementById("compGstin").value.trim(),
+      prefix: document.getElementById("compPrefix").value.trim(),
+      payTerms: document.getElementById("compPayTerms").value.trim(),
+      delTerms: document.getElementById("compDelTerms").value.trim(),
+      showDest: document.getElementById("showDestCheck").checked,
+      decl: document.getElementById("compDecl").value.trim(),
+      forLine: document.getElementById("compForLine").value.trim(),
+      signLine: document.getElementById("compSignLine").value.trim(),
+      theme: document.getElementById("themeSelect").value,
+      paper: document.getElementById("paperSizeSelect").value,
+      shade: document.getElementById("shadeSelect").value
+    };
+  }
+
+  function savePrefs(showMsg) {
+    const s = getSettings();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (_) {}
+    document.getElementById("topCompanySub").textContent = `${s.name || "Company"} • Tally Prime Tax Invoice & Bulk ZIP Engine`;
+    if (showMsg) setStatus("settingsStatus", "Settings browser me save ho gayi!", "ok");
+    if (selectedBill) renderPreview(selectedBill);
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) applySettingsToDom(JSON.parse(saved));
+  } catch (_) {}
+
+  ["compName","compTagline","compAddr1","compAddr2","compState","compCode","compGstin","compPrefix","compPayTerms","compDelTerms","compDecl","compForLine","compSignLine"]
+    .forEach(id => document.getElementById(id).addEventListener("input", () => savePrefs(false)));
+  document.getElementById("showDestCheck").addEventListener("change", () => savePrefs(false));
+  document.getElementById("themeSelect").addEventListener("change", e => { document.body.setAttribute("data-theme", e.target.value); savePrefs(false); });
+  document.getElementById("paperSizeSelect").addEventListener("change", () => savePrefs(false));
+  document.getElementById("shadeSelect").addEventListener("change", () => savePrefs(false));
+  document.getElementById("zoomSelect").addEventListener("change", () => { if (selectedBill) renderPreview(selectedBill); });
+  document.getElementById("saveSettingsBtn").addEventListener("click", () => savePrefs(true));
+  document.getElementById("resetSettingsBtn").addEventListener("click", () => { applySettingsToDom(DEFAULT_SETTINGS); savePrefs(true); });
+
+  document.getElementById("exportSettingsBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(getSettings(), null, 2)], { type: "application/json" });
+    triggerDownload(blob, "billing_studio_settings.json");
+  });
+  document.getElementById("importSettingsFile").addEventListener("change", async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      applySettingsToDom({ ...DEFAULT_SETTINGS, ...obj });
+      savePrefs(true);
+    } catch (_) { setStatus("settingsStatus", "Invalid JSON settings file.", "err"); }
+  });
+
+  document.getElementById("toggleHelpBtn").addEventListener("click", () => {
+    const p = document.getElementById("helpPanel");
+    p.style.display = p.style.display === "block" ? "none" : "block";
+  });
+
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-tab").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      const tid = btn.getAttribute("data-tab");
+      ["tabBills","tabBulk","tabReport","tabCompany"].forEach(id => {
+        document.getElementById(id).style.display = (id === tid) ? "block" : "none";
+      });
+    });
+  });
+
+  document.getElementById("quickZipBtn").addEventListener("click", () => {
+    document.querySelector(".nav-tab[data-tab='tabBulk']").click();
+  });
+
+  // ---------- Formatting & Words ----------
+  function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+
+  function formatIndianInt(intStr) {
+    if (intStr.length <= 3) return intStr;
+    let head = intStr.slice(0, -3), tail = intStr.slice(-3), res = "";
+    while (head.length > 2) { res = "," + head.slice(-2) + res; head = head.slice(0, -2); }
+    return head + res + "," + tail;
+  }
+  function formatINR(val) {
+    const num = round2(Number(val) || 0);
+    const parts = Math.abs(num).toFixed(2).split(".");
+    return (num < 0 ? "-" : "") + formatIndianInt(parts[0]) + "." + parts[1];
+  }
+  function formatQtyNum(val) {
+    const n = Number(val) || 0;
+    if (Math.abs(n - Math.round(n)) < 1e-6) return formatIndianInt(String(Math.round(n)));
+    return n.toFixed(2);
+  }
+
+  const ONES = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten",
+    "Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+  const TENS = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+
+  function twoDigitWords(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : ""); }
+  function intToIndianWords(n) {
+    if (n === 0) return "Zero";
+    const parts = [];
+    const crore = Math.floor(n / 10000000); n %= 10000000;
+    const lakh = Math.floor(n / 100000); n %= 100000;
+    const thousand = Math.floor(n / 1000); n %= 1000;
+    const hundred = Math.floor(n / 100); n %= 100;
+    if (crore) parts.push(intToIndianWords(crore) + " Crore");
+    if (lakh) parts.push(twoDigitWords(lakh) + " Lakh");
+    if (thousand) parts.push(twoDigitWords(thousand) + " Thousand");
+    if (hundred) parts.push(ONES[hundred] + " Hundred");
+    if (n) parts.push(twoDigitWords(n));
+    return parts.join(" ");
+  }
+  function amountInWords(amount) {
+    const val = round2(Math.abs(Number(amount) || 0));
+    const rupees = Math.floor(val), paise = Math.round((val - rupees) * 100);
+    let out = "INR " + intToIndianWords(rupees);
+    if (paise > 0) out += " and " + twoDigitWords(paise) + " paise";
+    return out + " Only";
+  }
+
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function parseExcelDate(raw) {
+    if (raw === null || raw === undefined || raw === "") return { display: "", iso: "" };
+    if (typeof raw === "number" && !isNaN(raw)) {
+      const utc = new Date(Date.UTC(1899, 11, 30) + Math.round(raw) * 86400000);
+      const d = utc.getUTCDate(), m = utc.getUTCMonth(), y = utc.getUTCFullYear();
+      return { display: `${d}-${MONTHS[m]}-${String(y).slice(-2)}`, iso: `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}` };
+    }
+    const s = String(raw).trim();
+    const m1 = s.match(/^([0-9]{1,2})[-\/ ]([A-Za-z]{3,})[-\/ ]([0-9]{2,4})$/);
+    if (m1) {
+      const d = parseInt(m1[1], 10);
+      const mi = MONTHS.findIndex(x => x.toLowerCase() === m1[2].slice(0,3).toLowerCase());
+      let y = parseInt(m1[3], 10); if (y < 100) y += 2000;
+      if (mi >= 0) return { display: `${d}-${MONTHS[mi]}-${String(y).slice(-2)}`, iso: `${y}-${String(mi+1).padStart(2,"0")}-${String(d).padStart(2,"0")}` };
+    }
+    const m2 = s.match(/^([0-9]{4})[-\/]([0-9]{1,2})[-\/]([0-9]{1,2})$/);
+    if (m2) {
+      const y = parseInt(m2[1], 10), mi = parseInt(m2[2], 10) - 1, d = parseInt(m2[3], 10);
+      return { display: `${d}-${MONTHS[mi] || "Jan"}-${String(y).slice(-2)}`, iso: `${y}-${String(mi+1).padStart(2,"0")}-${String(d).padStart(2,"0")}` };
+    }
+    const m3 = s.match(/^([0-9]{1,2})[-\/]([0-9]{1,2})[-\/]([0-9]{2,4})$/);
+    if (m3) {
+      const d = parseInt(m3[1], 10), mi = parseInt(m3[2], 10) - 1;
+      let y = parseInt(m3[3], 10); if (y < 100) y += 2000;
+      return { display: `${d}-${MONTHS[mi] || "Jan"}-${String(y).slice(-2)}`, iso: `${y}-${String(mi+1).padStart(2,"0")}-${String(d).padStart(2,"0")}` };
+    }
+    return { display: s, iso: "" };
+  }
+
+  // ---------- Pure-JS ZIP Reader + XLSX / CSV Parser ----------
+  async function readZipEntries(arrayBuffer) {
+    const u8 = new Uint8Array(arrayBuffer), dv = new DataView(arrayBuffer);
+    let eocdOffset = -1;
+    const minSearch = Math.max(0, u8.length - 65558);
+    for (let i = u8.length - 22; i >= minSearch; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+    }
+    if (eocdOffset < 0) throw new Error("Invalid .xlsx file (ZIP signature nahi mila).");
+    const cdSize = dv.getUint32(eocdOffset + 12, true), cdOffset = dv.getUint32(eocdOffset + 16, true), totalEntries = dv.getUint16(eocdOffset + 10, true);
+    const dec = new TextDecoder("utf-8"), files = {};
+    let ptr = cdOffset;
+    for (let i = 0; i < totalEntries && ptr < cdOffset + cdSize; i++) {
+      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = dv.getUint16(ptr + 10, true), compSize = dv.getUint32(ptr + 20, true);
+      const fnLen = dv.getUint16(ptr + 28, true), exLen = dv.getUint16(ptr + 30, true), cmLen = dv.getUint16(ptr + 32, true);
+      const localOffset = dv.getUint32(ptr + 42, true);
+      const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + fnLen));
+      ptr += 46 + fnLen + exLen + cmLen;
+      if (name.endsWith("/") || dv.getUint32(localOffset, true) !== 0x04034b50) continue;
+      const lFnLen = dv.getUint16(localOffset + 26, true), lExLen = dv.getUint16(localOffset + 28, true);
+      files[name] = { method, compBytes: u8.subarray(localOffset + 30 + lFnLen + lExLen, localOffset + 30 + lFnLen + lExLen + compSize) };
+    }
+    return files;
+  }
+
+  async function extractZipText(entry) {
+    if (!entry) return null;
+    let outBytes;
+    if (entry.method === 0) outBytes = entry.compBytes;
+    else if (entry.method === 8) {
+      if (typeof DecompressionStream === "undefined") throw new Error("Latest Chrome ya Edge browser use karein.");
+      const stream = new Blob([entry.compBytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      outBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    } else throw new Error("Unsupported compression: " + entry.method);
+    return new TextDecoder("utf-8").decode(outBytes);
+  }
+
+  function colLettersToIndex(letters) {
+    let idx = 0;
+    for (let i = 0; i < letters.length; i++) idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    return idx - 1;
+  }
+
+  async function parseXlsxFile(arrayBuffer) {
+    const entries = await readZipEntries(arrayBuffer), parser = new DOMParser(), sharedStrings = [];
+    if (entries["xl/sharedStrings.xml"]) {
+      const doc = parser.parseFromString(await extractZipText(entries["xl/sharedStrings.xml"]), "application/xml");
+      const sis = doc.getElementsByTagName("si");
+      for (let i = 0; i < sis.length; i++) {
+        let text = "";
+        const ch = sis[i].children;
+        for (let j = 0; j < ch.length; j++) {
+          if (ch[j].localName === "t") text += ch[j].textContent || "";
+          else if (ch[j].localName === "r") {
+            const rch = ch[j].children;
+            for (let k = 0; k < rch.length; k++) if (rch[k].localName === "t") text += rch[k].textContent || "";
+          }
+        }
+        sharedStrings.push(text);
+      }
+    }
+    let targetSheetPath = "xl/worksheets/sheet1.xml";
+    if (entries["xl/workbook.xml"] && entries["xl/_rels/workbook.xml.rels"]) {
+      const wbDoc = parser.parseFromString(await extractZipText(entries["xl/workbook.xml"]), "application/xml");
+      const relDoc = parser.parseFromString(await extractZipText(entries["xl/_rels/workbook.xml.rels"]), "application/xml");
+      const relMap = {};
+      const rels = relDoc.getElementsByTagName("Relationship");
+      for (let i = 0; i < rels.length; i++) relMap[rels[i].getAttribute("Id")] = rels[i].getAttribute("Target");
+      const sheets = wbDoc.getElementsByTagName("sheet");
+      let chosenRid = null;
+      for (let i = 0; i < sheets.length; i++) {
+        const name = (sheets[i].getAttribute("name") || "").trim().toLowerCase();
+        const rid = sheets[i].getAttribute("r:id") || sheets[i].getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+        if (i === 0 && !chosenRid) chosenRid = rid;
+        if (name === "sales data" || name.includes("sales")) { chosenRid = rid; break; }
+      }
+      if (chosenRid && relMap[chosenRid]) {
+        let tgt = relMap[chosenRid].replace(/^\/+/, "");
+        if (!tgt.startsWith("xl/")) tgt = "xl/" + tgt;
+        if (entries[tgt]) targetSheetPath = tgt;
+      }
+    }
+    if (!entries[targetSheetPath]) {
+      const first = Object.keys(entries).find(k => k.toLowerCase().includes("xl/worksheets/sheet"));
+      if (!first) throw new Error("Excel worksheet nahi mili.");
+      targetSheetPath = first;
+    }
+    const sheetDoc = parser.parseFromString(await extractZipText(entries[targetSheetPath]), "application/xml");
+    const rowNodes = sheetDoc.getElementsByTagName("row"), rows = [];
+    for (let r = 0; r < rowNodes.length; r++) {
+      const cells = rowNodes[r].children, rowArr = [];
+      for (let c = 0; c < cells.length; c++) {
+        const cell = cells[c]; if (cell.localName !== "c") continue;
+        const ref = cell.getAttribute("r") || "";
+        let colIdx = c;
+        if (ref) { let i = 0; while (i < ref.length && ref.charCodeAt(i) >= 65) i++; if (i > 0) colIdx = colLettersToIndex(ref.slice(0, i)); }
+        const t = cell.getAttribute("t") || "";
+        let val = "";
+        if (t === "inlineStr") {
+          const ts = cell.getElementsByTagName("t");
+          for (let k = 0; k < ts.length; k++) val += ts[k].textContent || "";
+        } else {
+          let rawV = "";
+          const ch = cell.children;
+          for (let k = 0; k < ch.length; k++) if (ch[k].localName === "v") { rawV = ch[k].textContent; break; }
+          if (t === "s") val = sharedStrings[parseInt(rawV, 10)] ?? "";
+          else if (t === "str" || t === "e") val = rawV;
+          else if (t === "b") val = rawV === "1" ? "TRUE" : "FALSE";
+          else if (rawV !== "") { const num = Number(rawV); val = isNaN(num) ? rawV : num; }
+        }
+        rowArr[colIdx] = val;
+      }
+      rows.push(rowArr);
+    }
+    return rows;
+  }
+
+  function parseCsvText(txt) {
+    const rows = []; let row = [], cur = "", inQ = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (inQ) {
+        if (ch === '"' && txt[i+1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ",") { row.push(cur); cur = ""; }
+        else if (ch === String.fromCharCode(10) || ch === String.fromCharCode(13)) {
+          if (ch === String.fromCharCode(13) && txt[i+1] === String.fromCharCode(10)) i++;
+          row.push(cur); rows.push(row); row = []; cur = "";
+        } else cur += ch;
+      }
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function normCol(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+  function detectColumns(rows) {
+    const matchers = {
+      billNo: v => /^(billno|billnumber|invoiceno|invoicenumber|bill|invno)$/.test(v),
+      date: v => /^(date|billdate|invoicedate|dated)$/.test(v),
+      customer: v => /^(customer|customername|party|partyname|buyer|client)$/.test(v),
+      place: v => /^(place|city|town|location|destination|address)$/.test(v),
+      desc: v => /^(itemdescription|description|descriptionofgoods|item|itemname|particulars|product|goods)$/.test(v),
+      qty: v => /^(qty|quantity|qnty)$/.test(v),
+      unit: v => /^(unit|per|uom|units)$/.test(v),
+      rate: v => /^(raters|rate|price|unitprice|rateinrs)$/.test(v),
+      taxable: v => /^(taxableamount|taxablevalue|taxable|amount|basicamount)$/.test(v),
+      cgst: v => /^cgst/.test(v),
+      sgst: v => /^(sgst|utgst)/.test(v),
+      total: v => /^(totalamount|total|netamount|billamount|invoiceamount)$/.test(v)
+    };
+    for (let r = 0; r < Math.min(30, rows.length); r++) {
+      const row = rows[r] || []; const map = {}; let hits = 0;
+      for (let c = 0; c < row.length; c++) {
+        const nv = normCol(row[c]); if (!nv) continue;
+        for (const [k, fn] of Object.entries(matchers)) {
+          if (map[k] === undefined && fn(nv)) { map[k] = c; hits++; break; }
+        }
+      }
+      if (hits >= 4 && map.billNo !== undefined && map.desc !== undefined) return { headerRow: r, map };
+    }
+    throw new Error("Header row nahi mili (Bill No, Item Description, Qty, Rate columns check karein).");
+  }
+
+  function groupBillsFromRows(rows) {
+    const { headerRow, map } = detectColumns(rows);
+    const billMap = new Map();
+    let autoCalcCount = 0;
+    for (let r = headerRow + 1; r < rows.length; r++) {
+      const row = rows[r]; if (!row || row.length === 0) continue;
+      const billStr = String(row[map.billNo] ?? "").trim();
+      const descStr = String(row[map.desc] ?? "").trim();
+      const custStr = map.customer !== undefined ? String(row[map.customer] ?? "").trim() : "";
+      if (!billStr && !descStr) continue;
+      if (billStr.toLowerCase().includes("grand total") || custStr.toLowerCase().includes("grand total") || descStr.toLowerCase().includes("grand total")) continue;
+      if (!billStr || !descStr) continue;
+      const qty = Number(row[map.qty]) || 0;
+      const unitLower = (map.unit !== undefined ? String(row[map.unit] ?? "").trim() : "").toLowerCase();
+      const rate = Number(row[map.rate]) || 0;
+      const rawTaxable = map.taxable !== undefined ? row[map.taxable] : "";
+      const hasTaxable = rawTaxable !== "" && rawTaxable !== undefined && !isNaN(Number(rawTaxable));
+      const taxable = hasTaxable ? round2(Number(rawTaxable)) : round2(qty * rate);
+      if (!hasTaxable) autoCalcCount++;
+      const rawCgst = map.cgst !== undefined ? row[map.cgst] : "";
+      const cgst = (rawCgst !== "" && rawCgst !== undefined && !isNaN(Number(rawCgst))) ? round2(Number(rawCgst)) : round2(taxable * 0.09);
+      const rawSgst = map.sgst !== undefined ? row[map.sgst] : "";
+      const sgst = (rawSgst !== "" && rawSgst !== undefined && !isNaN(Number(rawSgst))) ? round2(Number(rawSgst)) : round2(taxable * 0.09);
+      const rawTotal = map.total !== undefined ? row[map.total] : "";
+      const total = (rawTotal !== "" && rawTotal !== undefined && !isNaN(Number(rawTotal))) ? round2(Number(rawTotal)) : round2(taxable + cgst + sgst);
+      const dateObj = map.date !== undefined ? parseExcelDate(row[map.date]) : { display: "", iso: "" };
+      const placeStr = map.place !== undefined ? String(row[map.place] ?? "").trim() : "";
+
+      if (!billMap.has(billStr)) {
+        billMap.set(billStr, {
+          billNo: billStr,
+          billNum: /^[0-9]+$/.test(billStr) ? parseInt(billStr, 10) : NaN,
+          dateDisplay: dateObj.display, dateIso: dateObj.iso,
+          customer: custStr || "Cash", place: placeStr,
+          items: [], totalTaxable: 0, totalCgst: 0, totalSgst: 0, grandTotal: 0
+        });
+      }
+      const b = billMap.get(billStr);
+      b.items.push({ sl: b.items.length + 1, desc: descStr, qty, unit: unitLower, rate, taxable, cgstRate: "9%", cgst, sgstRate: "9%", sgst, total });
+      b.totalTaxable = round2(b.totalTaxable + taxable);
+      b.totalCgst = round2(b.totalCgst + cgst);
+      b.totalSgst = round2(b.totalSgst + sgst);
+      b.grandTotal = round2(b.totalTaxable + b.totalCgst + b.totalSgst);
+    }
+    return { list: Array.from(billMap.values()), autoCalcCount };
+  }
+
+  // ---------- Helvetica Width Tables ----------
+  const W_REG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const W_BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+
+  function textWidth(str, size, bold) {
+    const tbl = bold ? W_BOLD : W_REG; let sum = 0;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); sum += (c >= 32 && c <= 126) ? tbl[c - 32] : 556; }
+    return (sum * size) / 1000;
+  }
+  function wrapText(str, maxWidth, size, bold) {
+    const words = String(str || "").trim().split(" ").filter(Boolean);
+    if (!words.length) return [""];
+    const lines = []; let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const test = cur + " " + words[i];
+      if (textWidth(test, size, bold) <= maxWidth) cur = test;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+  function sanitizeWinAnsi(str) {
+    let out = ""; const s = String(str || "");
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); out += (c >= 32 && c <= 126) ? s[i] : " "; }
+    return out;
+  }
+  function safeFileName(name) { return String(name || "invoice").replace(/[\\/:*?"<>|]/g, "_"); }
+
+  // ---------- Exact Tally Prime Invoice Builder ----------
+  function buildInvoicePages(bill, settings) {
+    const L = 40, R = 719, W = R - L;
+    const MID = 380, RMID = 547;
+    const GT_TOP = 258, GT_HDR_H = 22, GT_TOT_Y = 392, GT_BOT = 406;
+    const cols = [L, 59, 285, 338, 375, 401, 457, 507, 531, 574, 598, 651, R];
+
+    const shadeMode = settings.shade || "sgst_only";
+    const shadeSgstOnly = (shadeMode === "sgst_only" || shadeMode === "rows_sgst" || shadeMode === "all_tint");
+    const shadeItemRows = (shadeMode === "rows_sgst" || shadeMode === "all_tint");
+    const shadeHdrTot = (shadeMode === "all_tint");
+    const GREY_SGST = "#F2F3F5";
+    const GREY_HDR = "#EFEFF2";
+
+    const wrappedItems = bill.items.map(it => ({
+      ...it,
+      descLines: wrapText(it.desc, cols[2] - cols[1] - 8, 7.8, true)
+    }));
+
+    const lineH = 9.8, subY = 363.5;
+    const MAX_ITEM_AREA_H = (subY - 9) - (GT_TOP + GT_HDR_H) - 3;
+    const itemChunks = [];
+    let curChunk = [], curH = 0;
+    for (const wi of wrappedItems) {
+      const h = wi.descLines.length * lineH;
+      if (curChunk.length > 0 && curH + h > MAX_ITEM_AREA_H) { itemChunks.push(curChunk); curChunk = [wi]; curH = h; }
+      else { curChunk.push(wi); curH += h; }
+    }
+    if (curChunk.length) itemChunks.push(curChunk);
+
+    const displayInvNo = (settings.prefix || "") + bill.billNo;
+    const totalPages = itemChunks.length;
+
+    return itemChunks.map((chunkItems, pageIdx) => {
+      const isLast = pageIdx === totalPages - 1;
+      const fills = [], shapes = [], texts = [];
+      const fillRect = (x, y, w, h, color) => fills.push({ type: "fillRect", x, y, w, h, color });
+      const rect = (x, y, w, h, lw = 0.65) => shapes.push({ type: "rect", x, y, w, h, lw });
+      const line = (x1, y1, x2, y2, lw = 0.6) => shapes.push({ type: "line", x1, y1, x2, y2, lw });
+      const text = (x, y, str, size = 8, bold = false, align = "left", underline = false, italic = false) =>
+        texts.push({ type: "text", x, y, str: String(str ?? ""), size, bold, align, underline, italic });
+
+      // Subtle Grey Shading (drawn BEFORE borders and text)
+      if (shadeHdrTot) {
+        fillRect(L + 0.4, GT_TOP + 0.4, W - 0.8, GT_HDR_H - 0.4, GREY_HDR);
+        fillRect(L + 0.4, GT_TOT_Y + 0.3, W - 0.8, GT_BOT - GT_TOT_Y - 0.6, GREY_HDR);
+        if (isLast) {
+          fillRect(404.3, 429.3, R - 404.6, 19.4, GREY_HDR);
+          fillRect(404.3, 462.3, R - 404.6, 12.4, GREY_HDR);
+        }
+      }
+      if (shadeItemRows) {
+        let fy = GT_TOP + GT_HDR_H + 1.8;
+        chunkItems.forEach((it, idx) => {
+          const rh = it.descLines.length * lineH;
+          if (idx % 2 === 1) fillRect(cols[1] + 0.3, fy, cols[11] - cols[1] - 0.6, rh, GREY_SGST);
+          fy += rh;
+        });
+      }
+      if (shadeSgstOnly && isLast) {
+        // Exact match to sample zoomed crop: light grey across SGST row from Description (cols[1]) to SGST Amount (cols[11])
+        fillRect(cols[1] + 0.3, subY + 2.5, cols[11] - cols[1] - 0.6, 10.6, GREY_SGST);
+      }
+
+      text((L + R) / 2, 40, "Tax Invoice" + (totalPages > 1 ? ` (Page ${pageIdx+1} of ${totalPages})` : ""), 9.5, true, "center");
+
+      const H_TOP = 52, H_BOT = 246;
+      rect(L, H_TOP, W, H_BOT - H_TOP, 0.7);
+      line(MID, H_TOP, MID, H_BOT, 0.6);
+      const C1_BOT = 108, C2_BOT = 168;
+      line(L, C1_BOT, MID, C1_BOT, 0.6);
+      line(L, C2_BOT, MID, C2_BOT, 0.6);
+
+      let cy = H_TOP + 11;
+      text(L + 4, cy, settings.name || "Company Name", 8.5, true); cy += 9.5;
+      if (settings.tagline) { text(L + 4, cy, settings.tagline, 7.8, false); cy += 9.5; }
+      if (settings.addr1) { text(L + 4, cy, settings.addr1, 7.8, false); cy += 9.5; }
+      if (settings.addr2) { text(L + 4, cy, settings.addr2, 7.8, false); cy += 9.5; }
+      text(L + 4, cy, `State Name : ${settings.state}${settings.code ? ", Code : " + settings.code : ""}`, 7.8, false); cy += 9.5;
+      if (settings.gstin && cy < C1_BOT - 2) text(L + 4, cy, `GSTIN/UIN : ${settings.gstin}`, 7.8, false);
+
+      text(L + 4, C1_BOT + 9, "Consignee (Ship to)", 8, false);
+      text(L + 4, C1_BOT + 19, bill.customer || "Cash", 8.2, true);
+      text(L + 4, C1_BOT + 40, "State Name", 7.8, false);
+      text(L + 118, C1_BOT + 40, `: ${settings.state}${settings.code ? ", Code : " + settings.code : ""}`, 7.8, false);
+
+      text(L + 4, C2_BOT + 9, "Buyer (Bill to)", 8, false);
+      text(L + 4, C2_BOT + 19, bill.customer || "Cash", 8.2, true);
+      if (bill.place) text(L + 4, C2_BOT + 28.5, bill.place, 7.8, false);
+      text(L + 4, C2_BOT + 38.5, "State Name", 7.8, false);
+      text(L + 118, C2_BOT + 38.5, `: ${settings.state}${settings.code ? ", Code : " + settings.code : ""}`, 7.8, false);
+
+      for (let i = 1; i <= 6; i++) line(MID, H_TOP + i * 19, R, H_TOP + i * 19, 0.6);
+      line(RMID, H_TOP, RMID, H_TOP + 114, 0.6);
+      text(MID + 4, H_TOP + 8.5, "Invoice No.", 7.6, false);
+      text(MID + 4, H_TOP + 17, displayInvNo, 8.2, true);
+      text(RMID + 4, H_TOP + 8.5, "Dated", 7.6, false);
+      text(RMID + 4, H_TOP + 17, bill.dateDisplay, 8.2, true);
+      text(MID + 4, H_TOP + 27.5, "Delivery Note", 7.6, false);
+      text(RMID + 4, H_TOP + 27.5, "Mode/Terms of Payment", 7.6, false);
+      if (settings.payTerms) text(RMID + 4, H_TOP + 36, settings.payTerms, 7.8, true);
+      text(MID + 4, H_TOP + 46.5, "Reference No. & Date.", 7.6, false);
+      text(RMID + 4, H_TOP + 46.5, "Other References", 7.6, false);
+      text(MID + 4, H_TOP + 65.5, "Buyer's Order No.", 7.6, false);
+      text(RMID + 4, H_TOP + 65.5, "Dated", 7.6, false);
+      text(MID + 4, H_TOP + 84.5, "Dispatch Doc No.", 7.6, false);
+      text(RMID + 4, H_TOP + 84.5, "Delivery Note Date", 7.6, false);
+      text(MID + 4, H_TOP + 103.5, "Dispatched through", 7.6, false);
+      text(RMID + 4, H_TOP + 103.5, "Destination", 7.6, false);
+      if (settings.showDest && bill.place) text(RMID + 4, H_TOP + 112, bill.place, 7.8, false);
+      text(MID + 4, H_TOP + 122.5, "Terms of Delivery", 7.6, false);
+      if (settings.delTerms) text(MID + 4, H_TOP + 132, settings.delTerms, 7.8, false);
+
+      rect(L, GT_TOP, W, GT_BOT - GT_TOP, 0.7);
+      line(L, GT_TOP + GT_HDR_H, R, GT_TOP + GT_HDR_H, 0.6);
+      line(L, GT_TOT_Y, R, GT_TOT_Y, 0.6);
+      line(cols[7], GT_TOP + 11, cols[11], GT_TOP + 11, 0.55);
+      for (let i = 1; i < cols.length - 1; i++) {
+        const topY = (i === 8 || i === 10) ? GT_TOP + 11 : GT_TOP;
+        line(cols[i], topY, cols[i], GT_BOT, 0.55);
+      }
+
+      const hy1 = GT_TOP + 9, hy2 = GT_TOP + 18.5;
+      text((cols[0]+cols[1])/2, hy1, "Sl", 7.5, false, "center");
+      text((cols[0]+cols[1])/2, hy2, "No.", 7.5, false, "center");
+      text((cols[1]+cols[2])/2, GT_TOP + 14, "Description of Goods", 7.8, false, "center");
+      text((cols[2]+cols[3])/2, GT_TOP + 14, "Quantity", 7.8, false, "center");
+      text((cols[3]+cols[4])/2, GT_TOP + 14, "Rate", 7.8, false, "center");
+      text((cols[4]+cols[5])/2, GT_TOP + 14, "per", 7.8, false, "center");
+      text((cols[5]+cols[6])/2, GT_TOP + 14, "Amount", 7.8, false, "center");
+      text((cols[6]+cols[7])/2, hy1, "Taxable", 7.5, false, "center");
+      text((cols[6]+cols[7])/2, hy2, "Value", 7.5, false, "center");
+      text((cols[7]+cols[9])/2, hy1, "CGST", 7.5, false, "center");
+      text((cols[7]+cols[8])/2, hy2, "Rate", 7.2, false, "center");
+      text((cols[8]+cols[9])/2, hy2, "Amount", 7.2, false, "center");
+      text((cols[9]+cols[11])/2, hy1, "SGST/UTGST", 7.5, false, "center");
+      text((cols[9]+cols[10])/2, hy2, "Rate", 7.2, false, "center");
+      text((cols[10]+cols[11])/2, hy2, "Amount", 7.2, false, "center");
+      text((cols[11]+cols[12])/2, hy1, "Total", 7.5, false, "center");
+      text((cols[11]+cols[12])/2, hy2, "Amount", 7.5, false, "center");
+
+      let iy = GT_TOP + GT_HDR_H + 9.5;
+      for (const it of chunkItems) {
+        text(cols[1] - 3, iy, String(it.sl), 7.8, false, "right");
+        for (let li = 0; li < it.descLines.length; li++) text(cols[1] + 4, iy + li * lineH, it.descLines[li], 7.8, true, "left");
+        text(cols[3] - 3, iy, formatQtyNum(it.qty) + (it.unit ? " " + it.unit : ""), 7.8, true, "right");
+        text(cols[4] - 3, iy, formatINR(it.rate), 7.8, false, "right");
+        text((cols[4]+cols[5])/2, iy, it.unit, 7.8, false, "center");
+        text(cols[6] - 3, iy, formatINR(it.taxable), 7.8, true, "right");
+        text(cols[7] - 3, iy, formatINR(it.taxable), 7.8, false, "right");
+        text((cols[7]+cols[8])/2, iy, it.cgstRate, 7.8, false, "center");
+        text(cols[9] - 3, iy, formatINR(it.cgst), 7.8, false, "right");
+        text((cols[9]+cols[10])/2, iy, it.sgstRate, 7.8, false, "center");
+        text(cols[11] - 3, iy, formatINR(it.sgst), 7.8, false, "right");
+        text(cols[12] - 3, iy, formatINR(it.total), 7.8, false, "right");
+        iy += it.descLines.length * lineH;
+      }
+
+      if (!isLast) {
+        text(cols[2] - 4, GT_TOT_Y + 10, "Continued on next page...", 7.8, false, "right", false, true);
+        text((L + R) / 2, 592, "This is a Computer Generated Invoice", 7.8, false, "center");
+        return [...fills, ...shapes, ...texts];
+      }
+
+      line(cols[5], subY - 9, cols[6], subY - 9, 0.55);
+      text(cols[6] - 3, subY, formatINR(bill.totalTaxable), 7.8, false, "right");
+      text(cols[2] - 4, subY + 10.5, "SGST", 7.8, true, "right", false, true);
+      text(cols[6] - 3, subY + 10.5, formatINR(bill.totalSgst), 7.8, true, "right");
+      text(cols[2] - 4, subY + 21, "CGST", 7.8, true, "right", false, true);
+      text(cols[6] - 3, subY + 21, formatINR(bill.totalCgst), 7.8, true, "right");
+
+      const totY = GT_TOT_Y + 10;
+      text(cols[2] - 4, totY, "Total", 7.8, false, "right");
+      const grandStr = formatINR(bill.grandTotal);
+      const totFont = textWidth(grandStr, 8.2, true) > 44 ? 7.2 : 8.2;
+      const grandW = textWidth(grandStr, totFont, true);
+      texts.push({ type: "rupee", x: cols[6] - 3 - grandW - 7.5, y: totY, size: totFont });
+      text(cols[6] - 3, totY, grandStr, totFont, true, "right");
+      text(cols[7] - 3, totY, formatINR(bill.totalTaxable), 7.8, false, "right");
+      text(cols[9] - 3, totY, formatINR(bill.totalCgst), 7.8, false, "right");
+      text(cols[11] - 3, totY, formatINR(bill.totalSgst), 7.8, false, "right");
+
+      const WRD_TOP = GT_BOT, WRD_BOT = 429;
+      rect(L, WRD_TOP, W, WRD_BOT - WRD_TOP, 0.65);
+      text(L + 4, WRD_TOP + 9.5, "Amount Chargeable (in words)", 7.6, false);
+      const amtWordsLines = wrapText(amountInWords(bill.grandTotal), R - 46 - (L + 114), 8, true);
+      text(L + 114, WRD_TOP + 9.5, amtWordsLines[0], 8, true);
+      if (amtWordsLines[1]) text(L + 114, WRD_TOP + 18.5, amtWordsLines[1], 8, true);
+      text(R - 4, WRD_TOP + 9.5, "E. & O.E", 7.6, false, "right");
+
+      const BOT_Y = WRD_BOT, BOT_END = 579;
+      rect(L, BOT_Y, W, BOT_END - BOT_Y, 0.7);
+
+      const TX_L = 404, TX_TOP = BOT_Y, TX_ROW_Y = TX_TOP + 20, TX_TOT_Y = TX_ROW_Y + 13, TX_BOT = 475;
+      const tCols = [TX_L, 457, 489, 546, 578, 636, R];
+      rect(TX_L, TX_TOP, R - TX_L, TX_BOT - TX_TOP, 0.6);
+      line(TX_L, TX_ROW_Y, R, TX_ROW_Y, 0.55);
+      line(TX_L, TX_TOT_Y, R, TX_TOT_Y, 0.55);
+      line(tCols[1], TX_TOP + 10, tCols[5], TX_TOP + 10, 0.55);
+      for (let i = 1; i < tCols.length - 1; i++) {
+        const ty = (i === 2 || i === 4) ? TX_TOP + 10 : TX_TOP;
+        line(tCols[i], ty, tCols[i], TX_BOT, 0.55);
+      }
+      text((tCols[0]+tCols[1])/2, TX_TOP + 8.5, "Taxable", 7.5, false, "center");
+      text((tCols[0]+tCols[1])/2, TX_TOP + 17.5, "Value", 7.5, false, "center");
+      text((tCols[1]+tCols[3])/2, TX_TOP + 8, "CGST", 7.5, false, "center");
+      text((tCols[1]+tCols[2])/2, TX_TOP + 17.5, "Rate", 7.2, false, "center");
+      text((tCols[2]+tCols[3])/2, TX_TOP + 17.5, "Amount", 7.2, false, "center");
+      text((tCols[3]+tCols[5])/2, TX_TOP + 8, "SGST/UTGST", 7.5, false, "center");
+      text((tCols[3]+tCols[4])/2, TX_TOP + 17.5, "Rate", 7.2, false, "center");
+      text((tCols[4]+tCols[5])/2, TX_TOP + 17.5, "Amount", 7.2, false, "center");
+      text((tCols[5]+tCols[6])/2, TX_TOP + 8.5, "Total", 7.5, false, "center");
+      text((tCols[5]+tCols[6])/2, TX_TOP + 17.5, "Tax Amount", 7.5, false, "center");
+
+      const totalTax = round2(bill.totalCgst + bill.totalSgst);
+      text(tCols[1] - 3, TX_ROW_Y + 9.5, formatINR(bill.totalTaxable), 7.8, false, "right");
+      text((tCols[1]+tCols[2])/2, TX_ROW_Y + 9.5, "9%", 7.8, false, "center");
+      text(tCols[3] - 3, TX_ROW_Y + 9.5, formatINR(bill.totalCgst), 7.8, false, "right");
+      text((tCols[3]+tCols[4])/2, TX_ROW_Y + 9.5, "9%", 7.8, false, "center");
+      text(tCols[5] - 3, TX_ROW_Y + 9.5, formatINR(bill.totalSgst), 7.8, false, "right");
+      text(tCols[6] - 3, TX_ROW_Y + 9.5, formatINR(totalTax), 7.8, false, "right");
+
+      text(TX_L - 4, TX_TOT_Y + 9.5, "Total:", 7.8, true, "right");
+      text(tCols[1] - 3, TX_TOT_Y + 9.5, formatINR(bill.totalTaxable), 7.8, true, "right");
+      text(tCols[3] - 3, TX_TOT_Y + 9.5, formatINR(bill.totalCgst), 7.8, true, "right");
+      text(tCols[5] - 3, TX_TOT_Y + 9.5, formatINR(bill.totalSgst), 7.8, true, "right");
+      text(tCols[6] - 3, TX_TOT_Y + 9.5, formatINR(totalTax), 7.8, true, "right");
+
+      text(L + 4, 487, "Tax Amount (in words) :", 7.6, false);
+      const taxWordsLines = wrapText(amountInWords(totalTax), R - 10 - (L + 102), 8, true);
+      text(L + 102, 487, taxWordsLines[0], 8, true);
+      if (taxWordsLines[1]) text(L + 102, 496.5, taxWordsLines[1], 8, true);
+
+      const SIG_TOP = 536, SIG_X = 378;
+      text(L + 4, 545, "Declaration", 7.6, false, "left", true);
+      const declLines = wrapText(settings.decl, SIG_X - L - 12, 7.6, false);
+      let dy = 555;
+      for (const dl of declLines.slice(0, 3)) { text(L + 4, dy, dl, 7.6, false, "left"); dy += 9.5; }
+
+      rect(SIG_X, SIG_TOP, R - SIG_X, BOT_END - SIG_TOP, 0.6);
+      text(R - 5, SIG_TOP + 9.5, settings.forLine || ("for " + settings.name), 8, true, "right");
+      text(R - 5, BOT_END - 4, settings.signLine || "Authorised Signatory", 7.8, false, "right");
+
+      text((L + R) / 2, 592, "This is a Computer Generated Invoice", 7.8, false, "center");
+      return [...fills, ...shapes, ...texts];
+    });
+  }
+
+  function getPaperTransform(paperKey) {
+    const p = PAPER_SIZES[paperKey] || PAPER_SIZES.letter_land;
+    const sx = p.w / MASTER_W, sy = p.h / MASTER_H;
+    const scale = Math.min(sx, sy);
+    const dx = (p.w - MASTER_W * scale) / 2, dy = (p.h - MASTER_H * scale) / 2;
+    return { pw: p.w, ph: p.h, scale, dx, dy };
+  }
+
+  function escXml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function renderPreview(bill) {
+    const settings = getSettings();
+    const { pw, ph, scale, dx, dy } = getPaperTransform(settings.paper);
+    const zoomVal = document.getElementById("zoomSelect").value;
+    const pages = buildInvoicePages(bill, settings);
+
+    const svgs = pages.map(cmds => {
+      const styleAttr = zoomVal === "fit"
+        ? "width:100%;max-width:" + Math.round(pw * 1.1) + "px;height:auto;"
+        : "width:" + Math.round(pw * Number(zoomVal)) + "px;height:auto;";
+      const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pw} ${ph}" style="${styleAttr}">`];
+      parts.push(`<rect x="0" y="0" width="${pw}" height="${ph}" fill="#ffffff"/>`);
+      parts.push(`<g transform="translate(${dx.toFixed(2)},${dy.toFixed(2)}) scale(${scale.toFixed(5)})">`);
+
+      for (const c of cmds) {
+        if (c.type === "fillRect") {
+          parts.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${c.color}" stroke="none"/>`);
+        } else if (c.type === "rect") {
+          parts.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#000" stroke-width="${c.lw}"/>`);
+        } else if (c.type === "line") {
+          parts.push(`<line x1="${c.x1}" y1="${c.y1}" x2="${c.x2}" y2="${c.y2}" stroke="#000" stroke-width="${c.lw}"/>`);
+        } else if (c.type === "rupee") {
+          parts.push(`<text x="${c.x}" y="${c.y}" font-family="Arial,Helvetica,sans-serif" font-size="${c.size}" font-weight="bold" fill="#000">&#8377;</text>`);
+        } else if (c.type === "text") {
+          const anchor = c.align === "right" ? "end" : (c.align === "center" ? "middle" : "start");
+          const fw = c.bold ? "bold" : "normal";
+          const fs = c.italic ? "italic" : "normal";
+          const td = c.underline ? ` text-decoration="underline"` : "";
+          parts.push(`<text x="${c.x}" y="${c.y}" font-family="Arial,Helvetica,sans-serif" font-size="${c.size}" font-weight="${fw}" font-style="${fs}" text-anchor="${anchor}"${td} fill="#000">${escXml(c.str)}</text>`);
+        }
+      }
+      parts.push("</g></svg>");
+      return parts.join("");
+    });
+
+    document.getElementById("previewWrap").innerHTML = svgs.join("");
+    document.getElementById("selectedBillLabel").textContent = `Bill ${(settings.prefix||"")+bill.billNo} • ${bill.dateDisplay} • ${bill.customer} • ₹ ${formatINR(bill.grandTotal)}`;
+    document.getElementById("downloadSingleBtn").disabled = false;
+    document.getElementById("printBtn").disabled = false;
+    const idx = filteredBills.findIndex(x => x.billNo === bill.billNo);
+    document.getElementById("prevBillBtn").disabled = idx <= 0;
+    document.getElementById("nextBillBtn").disabled = idx < 0 || idx >= filteredBills.length - 1;
+  }
+
+  // ---------- Pure-JS Vector PDF 1.4 Generator ----------
+  function escPdf(s) {
+    const bs = String.fromCharCode(92);
+    return sanitizeWinAnsi(s).split(bs).join(bs + bs).split("(").join(bs + "(").split(")").join(bs + ")");
+  }
+  function hexToPdfRgb(hex) {
+    const h = hex.replace("#", "");
+    return [
+      (parseInt(h.slice(0,2), 16) / 255).toFixed(3),
+      (parseInt(h.slice(2,4), 16) / 255).toFixed(3),
+      (parseInt(h.slice(4,6), 16) / 255).toFixed(3)
+    ].join(" ");
+  }
+
+  function renderPageStream(cmds, tf) {
+    const out = [
+      `q ${tf.scale.toFixed(5)} 0 0 ${tf.scale.toFixed(5)} ${tf.dx.toFixed(2)} ${tf.dy.toFixed(2)} cm`,
+      "0 0 0 RG 0 0 0 rg 1 J 1 j"
+    ];
+    for (const c of cmds) {
+      if (c.type === "fillRect") {
+        const py = MASTER_H - c.y - c.h;
+        out.push(`${hexToPdfRgb(c.color)} rg ${c.x.toFixed(2)} ${py.toFixed(2)} ${c.w.toFixed(2)} ${c.h.toFixed(2)} re f 0 0 0 rg`);
+      } else if (c.type === "rect") {
+        const py = MASTER_H - c.y - c.h;
+        out.push(`${c.lw.toFixed(2)} w ${c.x.toFixed(2)} ${py.toFixed(2)} ${c.w.toFixed(2)} ${c.h.toFixed(2)} re S`);
+      } else if (c.type === "line") {
+        const py1 = MASTER_H - c.y1, py2 = MASTER_H - c.y2;
+        out.push(`${c.lw.toFixed(2)} w ${c.x1.toFixed(2)} ${py1.toFixed(2)} m ${c.x2.toFixed(2)} ${py2.toFixed(2)} l S`);
+      } else if (c.type === "rupee") {
+        const bx = c.x, by = MASTER_H - c.y, s = c.size;
+        const t1 = by + s * 0.70, t2 = by + s * 0.48, midY = by + s * 0.27, rw = s * 0.54;
+        out.push(`0.82 w ${bx.toFixed(2)} ${t1.toFixed(2)} m ${(bx+rw).toFixed(2)} ${t1.toFixed(2)} l S`);
+        out.push(`${bx.toFixed(2)} ${t2.toFixed(2)} m ${(bx+rw).toFixed(2)} ${t2.toFixed(2)} l S`);
+        out.push(`${(bx+rw*0.18).toFixed(2)} ${t1.toFixed(2)} m ${(bx+rw*0.80).toFixed(2)} ${t1.toFixed(2)} ${(bx+rw*0.80).toFixed(2)} ${midY.toFixed(2)} ${(bx+rw*0.12).toFixed(2)} ${midY.toFixed(2)} c S`);
+        out.push(`${(bx+rw*0.12).toFixed(2)} ${midY.toFixed(2)} m ${(bx+rw*0.76).toFixed(2)} ${by.toFixed(2)} l S`);
+      } else if (c.type === "text") {
+        const safe = sanitizeWinAnsi(c.str);
+        if (!safe) continue;
+        const w = textWidth(safe, c.size, c.bold);
+        let tx = c.x;
+        if (c.align === "right") tx -= w;
+        else if (c.align === "center") tx -= w / 2;
+        const ty = MASTER_H - c.y;
+        const font = (c.bold && c.italic) ? "/F3" : (c.bold ? "/F2" : "/F1");
+        out.push(`BT ${font} ${c.size.toFixed(2)} Tf ${tx.toFixed(2)} ${ty.toFixed(2)} Td (${escPdf(safe)}) Tj ET`);
+        if (c.underline) out.push(`0.5 w ${tx.toFixed(2)} ${(ty - 1.5).toFixed(2)} m ${(tx + w).toFixed(2)} ${(ty - 1.5).toFixed(2)} l S`);
+      }
+    }
+    out.push("Q");
+    return out.join(String.fromCharCode(10));
+  }
+
+  function generateBillPdfBytes(bill, settings) {
+    const tf = getPaperTransform(settings.paper);
+    const pages = buildInvoicePages(bill, settings);
+    const enc = new TextEncoder();
+    const LF = String.fromCharCode(10);
+    const pageIds = [];
+    const objs = ["", "", "",
+      `3 0 obj${LF}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>${LF}endobj${LF}`,
+      `4 0 obj${LF}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>${LF}endobj${LF}`,
+      `5 0 obj${LF}<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-BoldOblique /Encoding /WinAnsiEncoding >>${LF}endobj${LF}`
+    ];
+    let nextId = 6;
+    for (const cmds of pages) {
+      const pId = nextId++, cId = nextId++;
+      pageIds.push(pId);
+      const streamStr = renderPageStream(cmds, tf);
+      const streamLen = enc.encode(streamStr).length;
+      objs.push(`${pId} 0 obj${LF}<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${tf.pw.toFixed(2)} ${tf.ph.toFixed(2)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${cId} 0 R >>${LF}endobj${LF}`);
+      objs.push(`${cId} 0 obj${LF}<< /Length ${streamLen} >>${LF}stream${LF}${streamStr}${LF}endstream${LF}endobj${LF}`);
+    }
+    objs[1] = `1 0 obj${LF}<< /Type /Catalog /Pages 2 0 R >>${LF}endobj${LF}`;
+    objs[2] = `2 0 obj${LF}<< /Type /Pages /Kids [${pageIds.map(id => id + " 0 R").join(" ")}] /Count ${pageIds.length} >>${LF}endobj${LF}`;
+
+    let pdf = `%PDF-1.4${LF}`;
+    const offsets = [0];
+    for (let i = 1; i < objs.length; i++) {
+      offsets.push(enc.encode(pdf).length);
+      pdf += objs[i];
+    }
+    const xrefPos = enc.encode(pdf).length;
+    pdf += `xref${LF}0 ${objs.length}${LF}0000000000 65535 f ${LF}`;
+    for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, "0") + ` 00000 n ${LF}`;
+    pdf += `trailer${LF}<< /Size ${objs.length} /Root 1 0 R >>${LF}startxref${LF}${xrefPos}${LF}%%EOF`;
+    return enc.encode(pdf);
+  }
+
+  // ---------- Pure-JS ZIP Builder ----------
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function buildZipBlob(fileEntries) {
+    const enc = new TextEncoder();
+    const parts = [], cdParts = [];
+    let offset = 0;
+    for (const f of fileEntries) {
+      const nameBytes = enc.encode(f.name);
+      const data = f.bytes;
+      const crc = crc32(data);
+      const lfh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lfh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true); lfh.set(nameBytes, 30);
+      parts.push(lfh, data);
+      const cdh = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdh.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true); cdh.set(nameBytes, 46);
+      cdParts.push(cdh);
+      offset += lfh.length + data.length;
+    }
+    let cdSize = 0; for (const c of cdParts) cdSize += c.length;
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, fileEntries.length, true); ev.setUint16(10, fileEntries.length, true);
+    ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob([...parts, ...cdParts, eocd], { type: "application/zip" });
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.style.display = "none";
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      try { document.body.removeChild(a); } catch (_) {}
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  // ---------- KPI, Summary Report & Bill List ----------
+  function updateKpisAndReport(autoCalcCount) {
+    let items = 0, tax = 0, gst = 0, net = 0;
+    let minIso = "", maxIso = "", minDisp = "", maxDisp = "";
+    const custMap = new Map();
+
+    for (const b of bills) {
+      items += b.items.length;
+      tax += b.totalTaxable;
+      gst += b.totalCgst + b.totalSgst;
+      net += b.grandTotal;
+      if (b.dateIso) {
+        if (!minIso || b.dateIso < minIso) { minIso = b.dateIso; minDisp = b.dateDisplay; }
+        if (!maxIso || b.dateIso > maxIso) { maxIso = b.dateIso; maxDisp = b.dateDisplay; }
+      }
+      const key = `${b.customer}||${b.place}`;
+      if (!custMap.has(key)) custMap.set(key, { customer: b.customer, place: b.place, bills: 0, taxable: 0, gst: 0, net: 0 });
+      const r = custMap.get(key);
+      r.bills += 1; r.taxable = round2(r.taxable + b.totalTaxable); r.gst = round2(r.gst + b.totalCgst + b.totalSgst); r.net = round2(r.net + b.grandTotal);
+    }
+
+    document.getElementById("kpiBills").textContent = formatIndianInt(String(bills.length));
+    document.getElementById("kpiItems").textContent = `${formatIndianInt(String(items))} line items`;
+    document.getElementById("kpiTaxable").textContent = "₹ " + formatINR(tax);
+    document.getElementById("kpiGst").textContent = "₹ " + formatINR(gst);
+    document.getElementById("kpiNet").textContent = "₹ " + formatINR(net);
+    document.getElementById("kpiDates").textContent = minDisp ? (minDisp === maxDisp ? minDisp : `${minDisp} → ${maxDisp}`) : "—";
+    document.getElementById("kpiCalcInfo").textContent = autoCalcCount > 0 ? `${autoCalcCount} formula rows auto-calculated` : "All values verified";
+
+    summaryRows = Array.from(custMap.values()).sort((a, b) => b.net - a.net);
+    const rw = document.getElementById("reportWrap");
+    if (!summaryRows.length) {
+      rw.innerHTML = `<div style="padding:18px;text-align:center;color:var(--muted);">Koi data nahi</div>`;
+      document.getElementById("exportSummaryCsvBtn").disabled = true;
+      return;
+    }
+    document.getElementById("exportSummaryCsvBtn").disabled = false;
+    rw.innerHTML = `<table class="rep"><thead><tr><th>Customer / Place</th><th class="num">Bills</th><th class="num">Net (&#8377;)</th></tr></thead><tbody>` +
+      summaryRows.map(r => `<tr><td><strong>${escXml(r.customer)}</strong>${r.place ? "<br><span style='color:var(--muted);'>" + escXml(r.place) + "</span>" : ""}</td><td class="num">${r.bills}</td><td class="num">${formatINR(r.net)}</td></tr>`).join("") +
+      `</tbody></table>`;
+  }
+
+  document.getElementById("exportSummaryCsvBtn").addEventListener("click", () => {
+    if (!summaryRows.length) return;
+    const LF = String.fromCharCode(10);
+    const lines = ["Customer,Place,Bills,Taxable,GST,Net Total"];
+    for (const r of summaryRows) {
+      lines.push(`"${r.customer.replace(/"/g,'""')}","${r.place.replace(/"/g,'""')}",${r.bills},${r.taxable.toFixed(2)},${r.gst.toFixed(2)},${r.net.toFixed(2)}`);
+    }
+    triggerDownload(new Blob([lines.join(LF)], { type: "text/csv;charset=utf-8;" }), "sales_summary_report.csv");
+  });
+
+  function renderBillList() {
+    const q = document.getElementById("searchBill").value.trim().toLowerCase();
+    filteredBills = q
+      ? bills.filter(b => b.billNo.toLowerCase().includes(q) || b.customer.toLowerCase().includes(q) || b.place.toLowerCase().includes(q))
+      : bills;
+    const container = document.getElementById("billList");
+    const pager = document.getElementById("billPager");
+    if (!filteredBills.length) {
+      container.innerHTML = `<div style="padding:16px;color:var(--muted);text-align:center;">Koi matching bill nahi mila</div>`;
+      pager.style.display = "none";
+      return;
+    }
+    const totalPages = Math.ceil(filteredBills.length / LIST_PAGE_SIZE);
+    if (currentListPage >= totalPages) currentListPage = totalPages - 1;
+    if (currentListPage < 0) currentListPage = 0;
+    const start = currentListPage * LIST_PAGE_SIZE;
+    const slice = filteredBills.slice(start, start + LIST_PAGE_SIZE);
+
+    container.innerHTML = slice.map(b => {
+      const act = selectedBill && selectedBill.billNo === b.billNo ? " active" : "";
+      return `<div class="bill-item${act}" data-bill="${escXml(b.billNo)}"><span><strong>${escXml(b.billNo)}</strong></span><span>${escXml(b.dateDisplay)}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escXml(b.customer)}${b.place ? " ("+escXml(b.place)+")" : ""}</span><span class="amt">${formatINR(b.grandTotal)}</span></div>`;
+    }).join("");
+
+    pager.style.display = totalPages > 1 ? "flex" : "none";
+    document.getElementById("pageInfo").textContent = `Page ${currentListPage + 1} / ${totalPages} (${filteredBills.length} bills)`;
+    document.getElementById("prevPageBtn").disabled = currentListPage === 0;
+    document.getElementById("nextPageBtn").disabled = currentListPage >= totalPages - 1;
+
+    container.querySelectorAll(".bill-item").forEach(el => {
+      el.addEventListener("click", () => {
+        const bno = el.getAttribute("data-bill");
+        const found = bills.find(x => x.billNo === bno);
+        if (found) { selectedBill = found; renderBillList(); renderPreview(found); }
+      });
+    });
+  }
+
+  function jumpToBill() {
+    const val = document.getElementById("jumpBillInput").value.trim().toLowerCase();
+    if (!val || !bills.length) return;
+    const idx = bills.findIndex(b => b.billNo.toLowerCase() === val);
+    if (idx < 0) { setStatus("dlStatus", `Bill #${val} nahi mila.`, "err"); return; }
+    document.getElementById("searchBill").value = "";
+    selectedBill = bills[idx];
+    currentListPage = Math.floor(idx / LIST_PAGE_SIZE);
+    renderBillList();
+    renderPreview(selectedBill);
+    setStatus("dlStatus", `Bill ${selectedBill.billNo} open ho gaya.`, "ok");
+  }
+  document.getElementById("jumpBillBtn").addEventListener("click", jumpToBill);
+  document.getElementById("jumpBillInput").addEventListener("keydown", e => { if (e.key === "Enter") jumpToBill(); });
+
+  document.getElementById("prevPageBtn").addEventListener("click", () => { currentListPage--; renderBillList(); });
+  document.getElementById("nextPageBtn").addEventListener("click", () => { currentListPage++; renderBillList(); });
+  document.getElementById("searchBill").addEventListener("input", () => { currentListPage = 0; renderBillList(); });
+  document.getElementById("prevBillBtn").addEventListener("click", () => {
+    if (!selectedBill) return;
+    const idx = filteredBills.findIndex(x => x.billNo === selectedBill.billNo);
+    if (idx > 0) { selectedBill = filteredBills[idx - 1]; renderBillList(); renderPreview(selectedBill); }
+  });
+  document.getElementById("nextBillBtn").addEventListener("click", () => {
+    if (!selectedBill) return;
+    const idx = filteredBills.findIndex(x => x.billNo === selectedBill.billNo);
+    if (idx >= 0 && idx < filteredBills.length - 1) { selectedBill = filteredBills[idx + 1]; renderBillList(); renderPreview(selectedBill); }
+  });
+
+  // ---------- File Upload & Demo ----------
+  async function handleFile(file) {
+    if (!file) return;
+    document.getElementById("fileNameLabel").textContent = file.name;
+    setStatus("uploadStatus", "File padhi ja rahi hai, kripya wait karein...", "info");
+    try {
+      const rows = file.name.toLowerCase().endsWith(".csv")
+        ? parseCsvText(await file.text())
+        : await parseXlsxFile(await file.arrayBuffer());
+      const parsed = groupBillsFromRows(rows);
+      bills = parsed.list;
+      if (!bills.length) throw new Error("Koi valid bill rows nahi mili.");
+      currentListPage = Durga Billing Studio
+Enterprise Pro
+Durga Enterprises • Tally Prime Tax Invoice & Bulk ZIP Engine0;
+      selectedBill = bills[0];
+      updateKpisAndReport(parsed.autoCalcCount);
+      renderBillList();
+      renderPreview(selectedBill);
+      document.getElementById("downloadZipBtn").disabled = false;
+      document.getElementById("quickZipBtn").disabled = false;
+      setStatus("uploadStatus", `Success! ${bills.length} bills load ho gaye.`, "ok");
+    } catch (err) {
+      bills = []; selectedBill = null; updateKpisAndReport(0); renderBillList();
+      document.getElementById("downloadZipBtn").disabled = true;
+      document.getElementById("quickZipBtn").disabled = true;
+      document.getElementById("downloadSingleBtn").disabled = true;
+      document.getElementById("printBtn").disabled = true;
+      setStatus("uploadStatus", "Error: " + (err && err.message ? err.message : String(err)), "err");
+    }
+  }
+
+  document.getElementById("xlsxFile").addEventListener("change", e => handleFile(e.target.files[0]));
+  const dz = document.getElementById("dropZone");
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+  document.getElementById("loadDemoBtn").addEventListener("click", () => {
+    const demoRows = [
+      ["Bill No","Date","Customer","Place","Item Description","Qty","Unit","Rate (Rs)","Taxable Amount","CGST (9%)","SGST (9%)","Total Amount"],
+      ["2001","01-Apr-2026","Cash","Godda","Tower Bolt 6 inch",5,"Pcs",110,550,49.5,49.5,649],
+      ["2001","01-Apr-2026","Cash","Godda","Cpvc Elbow 1 inch",13,"Pcs",32,416,37.44,37.44,490.88],
+      ["2001","01-Apr-2026","Cash","Godda","Brass Stop Cock 3/4inch",5,"Pcs",190,950,85.5,85.5,1121],
+      ["2001","01-Apr-2026","Cash","Godda","Iron Pan (Tasla)",7,"Pcs",140,980,88.2,88.2,1156.4],
+      ["2001","01-Apr-2026","Cash","Godda","Switch 6A",27,"Pcs",38,1026,92.34,92.34,1210.68],
+      ["2001","01-Apr-2026","Cash","Godda","Ms Angle 40*40",40,"Kg",66,2640,237.6,237.6,3115.2],
+      ["2004","01-Apr-2026","Cash","Godda","Spade (Fawda)",4,"Pcs",320,1280,115.2,115.2,1510.4],
+      ["2004","01-Apr-2026","Cash","Godda","Trowel (Karni)",4,"Pcs",90,360,32.4,32.4,424.8],
+      ["2004","01-Apr-2026","Cash","Godda","MS Flat Bar 25*5",40,"Kg",64,2560,230.4,230.4,3020.8],
+      ["2004","01-Apr-2026","Cash","Godda","Water Tank 500 Ltr",1,"Pcs",3800,3800,342,342,4484],
+      ["2004","01-Apr-2026","Cash","Godda","Door Hinge 4 inch",23,"Pcs",45,1035,93.15,93.15,1221.3],
+      ["2004","01-Apr-2026","Cash","Godda","White Cement 5 Kg",3,"Pkt",230,690,62.1,62.1,814.2],
+      ["2004","01-Apr-2026","Cash","Godda","Playwood 18mm (8*4)",1,"Sheet",1650,1650,148.5,148.5,1947]
+    ];
+    const parsed = groupBillsFromRows(demoRows);
+    bills = parsed.list;
+    currentListPage = 0; selectedBill = bills[0];
+    updateKpisAndReport(0); renderBillList(); renderPreview(selectedBill);
+    document.getElementById("downloadZipBtn").disabled = false;
+    document.getElementById("quickZipBtn").disabled = false;
+    document.getElementById("fileNameLabel").textContent = "Demo Data (Bills 2001 & 2004)";
+    setStatus("uploadStatus", "Demo Bills (2001 & 2004) load ho gaye! Ab SGST grey row aur PDF download check karein.", "ok");
+  });
+
+  // ---------- Single PDF & Print ----------
+  document.getElementById("downloadSingleBtn").addEventListener("click", () => {
+    if (!selectedBill) return;
+    try {
+      const s = getSettings();
+      const pdfBytes = generateBillPdfBytes(selectedBill, s);
+      const fname = safeFileName((s.prefix || "") + selectedBill.billNo) + ".pdf";
+      triggerDownload(new Blob([pdfBytes], { type: "application/pdf" }), fname);
+      setStatus("dlStatus", `${fname} download shuru ho gaya!`, "ok");
+    } catch (err) {
+      setStatus("dlStatus", "PDF Download Error: " + (err && err.message ? err.message : String(err)), "err");
+    }
+  });
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // ---------- Bulk ZIP Download ----------
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".mode-btn").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      zipMode = btn.getAttribute("data-mode");
+      document.getElementById("billRangeBox").style.display = zipMode === "billRange" ? "grid" : "none";
+      document.getElementById("dateRangeBox").style.display = zipMode === "dateRange" ? "grid" : "none";
+    });
+  });
+
+  document.getElementById("cancelZipBtn").addEventListener("click", () => { cancelZipFlag = true; });
+
+  document.getElementById("downloadZipBtn").addEventListener("click", async () => {
+    if (!bills.length) return;
+    let target = bills;
+    if (zipMode === "filtered") target = filteredBills;
+    else if (zipMode === "billRange") {
+      const f = Number(document.getElementById("fromBill").value.trim());
+      const t = Number(document.getElementById("toBill").value.trim());
+      if (isNaN(f) || isNaN(t)) { setStatus("zipStatus", "Sahi From Bill No aur To Bill No daalein.", "err"); return; }
+      const lo = Math.min(f, t), hi = Math.max(f, t);
+      target = bills.filter(b => !isNaN(b.billNum) && b.billNum >= lo && b.billNum <= hi);
+    } else if (zipMode === "dateRange") {
+      const fd = document.getElementById("fromDate").value;
+      const td = document.getElementById("toDate").value;
+      if (!fd || !td) { setStatus("zipStatus", "From Date aur To Date select karein.", "err"); return; }
+      target = bills.filter(b => b.dateIso && b.dateIso >= fd && b.dateIso <= td);
+    }
+    if (!target.length) { setStatus("zipStatus", "Selected range me koi bill nahi mila.", "err"); return; }
+
+    const btn = document.getElementById("downloadZipBtn");
+    const cBtn = document.getElementById("cancelZipBtn");
+    const pbar = document.getElementById("zipProgress");
+    const pfill = document.getElementById("zipProgressFill");
+    cancelZipFlag = false;
+    btn.disabled = true; cBtn.style.display = "inline-flex"; pbar.style.display = "block"; pfill.style.width = "0%";
+    setStatus("zipStatus", `0 / ${target.length} PDFs ban rahe hain...`, "info");
+
+    try {
+      const settings = getSettings();
+      const files = [];
+      for (let i = 0; i < target.length; i++) {
+        if (cancelZipFlag) {
+          setStatus("zipStatus", "Bulk ZIP cancel kar diya gaya.", "err");
+          btn.disabled = false; cBtn.style.display = "none"; return;
+        }
+        const b = target[i];
+        files.push({ name: `${safeFileName((settings.prefix||"") + b.billNo)}.pdf`, bytes: generateBillPdfBytes(b, settings) });
+        if ((i + 1) % 50 === 0 || i === target.length - 1) {
+          const pct = Math.round(((i + 1) / target.length) * 100);
+          pfill.style.width = pct + "%";
+          setStatus("zipStatus", `${i + 1} / ${target.length} PDFs taiyar (${pct}%)...`, "info");
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      setStatus("zipStatus", "ZIP file pack ho rahi hai...", "info");
+      await new Promise(r => setTimeout(r, 0));
+      const zipBlob = buildZipBlob(files);
+      const zipName = `Tax_Invoices_${safeFileName(target[0].billNo)}_to_${safeFileName(target[target.length - 1].billNo)}.zip`;
+      triggerDownload(zipBlob, zipName);
+      setStatus("zipStatus", `Done! ${target.length} bills ki ZIP download shuru ho gayi.`, "ok");
+    } catch (err) {
+      setStatus("zipStatus", "ZIP Error: " + (err && err.message ? err.message : String(err)), "err");
+    } finally {
+      btn.disabled = false; cBtn.style.display = "none";
+    }
+  });
+})();
+</script>
+</body>
+</html>

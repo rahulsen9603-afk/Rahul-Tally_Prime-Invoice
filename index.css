@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f2f5fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafe;
+  --surface-3: #eaf0f8;
+  --header-from: #091230;
+  --header-to: #193178;
+  --primary: #122663;
+  --primary-2: #1d4ed8;
+  --primary-soft: #eef4ff;
+  --primary-glow: rgba(29, 78, 216, 0.16);
+  --gold-1: #d4af37;
+  --gold-2: #f7dc79;
+  --gold-3: #b8891b;
+  --border: #d9e2f0;
+  --text: #0f172a;
+  --muted: #58667e;
+}
+
+[data-theme="emerald"] {
+  --bg: #eff6f3;
+  --surface: #ffffff;
+  --surface-2: #f6fbf8;
+  --surface-3: #e6f2ec;
+  --header-from: #042b22;
+  --header-to: #0b634e;
+  --primary: #064e3b;
+  --primary-2: #047857;
+  --primary-soft: #ecfdf5;
+  --primary-glow: rgba(4, 120, 87, 0.16);
+  --border: #d2e4dc;
+}
+
+[data-theme="cobalt"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f4f7fb;
+  --surface-3: #e9eff7;
+  --header-from: #0f172a;
+  --header-to: #1e3a8a;
+  --primary: #1e3a8a;
+  --primary-2: #2563eb;
+  --primary-soft: #eff6ff;
+  --primary-glow: rgba(37, 99, 235, 0.15);
+  --border: #cbd5e1;
+}
+
+[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0f1626;
+  --surface-2: #151f33;
+  --surface-3: #1c2841;
+  --header-from: #060b1c;
+  --header-to: #14224d;
+  --primary: #172554;
+  --primary-2: #3b82f6;
+  --primary-soft: #1a2744;
+  --primary-glow: rgba(59, 130, 246, 0.25);
+  --border: #25324d;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: "Outfit", "DM Sans", sans-serif;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-transition {
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Royal Gold Shimmer Title Animation */
+@keyframes gold-shimmer-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes crest-orbit-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes crest-counter-spin {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes crest-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.45;
+  }
+  55% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(180%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes logo-aura-pulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes brand-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes subtle-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shimmer-title {
+  background: linear-gradient(
+    110deg,
+    #fff7d6 0%,
+    #f7dc79 22%,
+    #ffffff 45%,
+    #d4af37 68%,
+    #fff4c2 100%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.22));
+  animation: gold-shimmer-flow 6s ease-in-out infinite;
+}
+
+.crest-orbit {
+  transform-origin: center;
+  animation: crest-orbit-spin 20s linear infinite;
+}
+
+.crest-orbit-reverse {
+  transform-origin: center;
+  animation: crest-counter-spin 28s linear infinite;
+}
+
+.crest-float {
+  animation: crest-float 4.2s ease-in-out infinite;
+}
+
+.crest-sheen {
+  animation: sheen-sweep 4.8s ease-in-out infinite;
+}
+
+.logo-aura {
+  animation: logo-aura-pulse 3.6s ease-in-out infinite;
+}
+
+.brand-enter {
+  animation: brand-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-up {
+  animation: subtle-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-title,
+  .crest-orbit,
+  .crest-orbit-reverse,
+  .crest-float,
+  .crest-sheen,
+  .logo-aura,
+  .brand-enter,
+  .animate-fade-up,
+  .studio-transition {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Print Layout for Invoice Preview */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-stage {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: block !important;
+  }
+  .print-only-stage svg {
+    box-shadow: none !important;
+    width: 100% !important;
+    height: auto !important;
+    page-break-after: always;
+  }
+}
